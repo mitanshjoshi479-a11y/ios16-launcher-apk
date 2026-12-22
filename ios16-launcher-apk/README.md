@@ -1,0 +1,3 @@
+# iOS 16-style Android launcher
+
+Build with GitHub Actions (push to main or run workflow_dispatch). The launcher keeps the existing HTML appearance and uses native Android intents for mapped apps. Notification access must be enabled manually in Android Settings. Wi-Fi/mobile network controls open Android's official Internet panel because Android does not allow ordinary third-party apps to silently toggle Wi-Fi/mobile data. Bluetooth opens the official Bluetooth panel for the same platform-policy reason. Brightness may ask for Modify system settings permission. Some app mappings vary by device/vendor.
