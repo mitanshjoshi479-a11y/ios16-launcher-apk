@@ -394,6 +394,7 @@ function fin(to){
 }
 function openApp(k,a){
   if(cur)return;rememberApp(k);
+  if(window.AndroidBridge && window.AndroidBridge.launchApp(k)) { return; }
   if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
   var x=A[k],ic=a.querySelector('.ic'),r=ic.getBoundingClientRect(),s=stage.getBoundingClientRect();
   cur=a;real=ic;
@@ -444,7 +445,7 @@ q.addEventListener("input",function(){
 var P={cc:$("cc"),ns:$("ns")},op=null,dr=null;
 function SH(){return stage.clientHeight}
 function mv(p,y,a){p.style.transition=a?"transform .5s "+EZ:"none";p.style.transform="translate3d(0,"+y+"px,0)"}
-function show(p){p.classList.add("open");op=p;mv(p,0,1)}
+function show(p){p.classList.add("open");op=p;mv(p,0,1);if(p===P.ns)renderNativeNotifications()}
 function hide(p){p.classList.remove("open");if(op===p)op=null;mv(p,-SH(),1)}
 stage.addEventListener("pointerdown",function(e){
   var r=stage.getBoundingClientRect(),y=e.clientY-r.top,x=e.clientX-r.left;
@@ -456,20 +457,31 @@ function end(){if(!dr)return;var d=dr;dr=null;if(d.base){(d.dy>70||!d.moved)?sho
 stage.addEventListener("pointerup",end);stage.addEventListener("pointercancel",end);
 Object.keys(P).forEach(function(k){P[k].addEventListener("click",function(e){var c=e.target.classList;if(e.target===P[k]||c.contains("ccg")||c.contains("nsw"))hide(P[k])})});
 
-document.querySelectorAll(".c,.tl,.pp").forEach(function(t){t.addEventListener("click",function(){t.classList.toggle("on");if(t.classList.contains("pp"))t.textContent=t.classList.contains("on")?"❚❚":"▶"})});
+document.querySelectorAll(".c,.tl,.pp").forEach(function(t){t.addEventListener("click",function(){
+  var idx=[].indexOf.call(document.querySelectorAll('.c'),t),ti=[].indexOf.call(document.querySelectorAll('.tl'),t);
+  if(idx===0){if(window.AndroidBridge)AndroidBridge.openInternetPanel();return;}
+  if(idx===1){if(window.AndroidBridge)AndroidBridge.openInternetPanel();return;}
+  if(idx===2){if(window.AndroidBridge)AndroidBridge.openInternetPanel();return;}
+  if(idx===3){if(window.AndroidBridge)AndroidBridge.openBluetoothPanel();return;}
+  if(ti===4){if(window.AndroidBridge)AndroidBridge.toggleFlashlight();t.classList.toggle('on');return;}
+  if(t.classList.contains("pp"))t.textContent=t.classList.contains("on")?"❚❚":"▶";
+  t.classList.toggle("on");
+})});
 document.querySelectorAll(".sl").forEach(function(s){
-  var on=0;function set(e){var r=s.getBoundingClientRect(),v=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));s.firstChild.style.height=v*100+"%";if(s.id==="br")$("dim").style.opacity=(1-v)*.55}
+  var on=0;function set(e){var r=s.getBoundingClientRect(),v=Math.max(0,Math.min(1,1-(e.clientY-r.top)/r.height));s.firstChild.style.height=v*100+"%";if(s.id==="br"){ $("dim").style.opacity=(1-v)*.55; if(window.AndroidBridge)AndroidBridge.setBrightness(Math.round(v*255)); } else if(window.AndroidBridge) AndroidBridge.setVolume(Math.round(v*100));}
   s.addEventListener("pointerdown",function(e){e.stopPropagation();on=1;s.setPointerCapture(e.pointerId);set(e)});
   s.addEventListener("pointermove",function(e){if(on)set(e)});
   s.addEventListener("pointerup",function(){on=0});s.addEventListener("pointercancel",function(){on=0});
 });
 
-var N=[["msg","Messages","Sam: are we still on for tonight?","now"],["mail","Mail","Your order is ready for pickup","8m ago"],["cal","Calendar","Design review starts in 15 minutes","15m ago"],["music","Music","New release from artists you follow","1h ago"],["health","Health","You closed your Move ring","2h ago"]];
-function dismiss(e){e.style.transition="transform .3s,opacity .3s";e.style.transform="translateX(-110%)";e.style.opacity=0;setTimeout(function(){e.remove()},300)}
-N.forEach(function(n){var a=A[n[0]],e=document.createElement("div");e.className="note";
-  e.innerHTML='<div class="ic" style="background:'+a[2]+'">'+gl(n[0])+'</div><div><b>'+n[1]+'</b><p>'+n[2]+'</p></div><small>'+n[3]+'</small>';
-  e.onclick=function(){dismiss(e)};$("nl").appendChild(e)});
-$("clr").onclick=function(){[].forEach.call($("nl").children,function(e,i){setTimeout(function(){dismiss(e)},i*60)})};
+function renderNativeNotifications(){
+  var box=$("nl");box.innerHTML="";
+  if(!window.AndroidBridge){box.innerHTML='<div class="note">Notification access is unavailable.</div>';return;}
+  var raw=window.AndroidBridge.getNotifications();var list=[];try{list=JSON.parse(raw||'[]')}catch(e){}
+  if(!list.length){box.innerHTML='<div class="note" id="enableNotifs"><div>🔔</div><div><b>No notifications</b><p>Enable notification access to show real notifications here.</p></div></div>';$("enableNotifs").onclick=function(){AndroidBridge.openNotificationAccess()};return;}
+  list.forEach(function(n){var e=document.createElement('div');e.className='note';e.innerHTML='<div class="ic" style="background:#777">🔔</div><div><b></b><p></p></div><small></small>';e.querySelector('b').textContent=n.title||n.app||'Notification';e.querySelector('p').textContent=n.text||'';e.querySelector('small').textContent=n.when||'';e.onclick=function(){if(n.key)AndroidBridge.openNotification(n.key)};box.appendChild(e)});
+}
+renderNativeNotifications();
 $("nd").textContent=d.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric"});
 
 /* ---- widgets ---- */
