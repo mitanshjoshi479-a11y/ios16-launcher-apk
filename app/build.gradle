@@ -1,0 +1,16 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.mitansh.ios16launcher'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'com.mitansh.ios16launcher'
+        minSdk 23
+        targetSdk 28
+        versionCode 1
+        versionName '1.0'
+    }
+}
